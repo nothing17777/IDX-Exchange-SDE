@@ -319,12 +319,16 @@ export function Detail() {
 
 const PAGES = { sell: Sell, agents: Agents, 'manage-rentals': ManageRentals, advertise: Advertise, help: Help }
 
+// Declared out here, not inside Mortgage: a component defined during render is
+// a new type on every render, so React would unmount and remount the input and
+// the field would lose focus after each keystroke.
+const fld = { height: 40, border: '1px solid var(--c-line)', borderRadius: 8, padding: '0 12px', font: 'inherit', width: '100%' }
+const L = ({ t, children }) => <label style={{ display: 'block', fontSize: 13, fontWeight: 600 }}>{t}{children}</label>
+
 function Mortgage() {
   const [price, setPrice] = useState(800000), [down, setDown] = useState(20), [rate, setRate] = useState(6.5), [years, setYears] = useState(30)
   const loan = price * (1 - down / 100), r = rate / 1200, n = years * 12
   const pay = r ? (loan * r) / (1 - Math.pow(1 + r, -n)) : loan / n
-  const fld = { height: 40, border: '1px solid var(--c-line)', borderRadius: 8, padding: '0 12px', font: 'inherit', width: '100%' }
-  const L = ({ t, children }) => <label style={{ display: 'block', fontSize: 13, fontWeight: 600 }}>{t}{children}</label>
   return <div style={{ maxWidth: 520, padding: '40px 32px', minHeight: 420 }}>
     <h1>Mortgage payment calculator</h1>
     <div style={{ display: 'grid', gap: 14 }}>

@@ -60,15 +60,18 @@ const SORT_COLUMNS = {
 };
 const SORT_ORDERS = ['asc', 'desc'];
 
-// MySQL sorts NULL first on ASC, which would bury priced listings under rows
-// that have no value at all, so nulls are pushed last in both directions.
+// MySQL sorts NULL first, which on ASC would bury priced listings under rows
+// that have no value at all, so ASC pushes nulls last with an extra sort key.
+// DESC already ends with the nulls, and adding the `IS NULL` expression there
+// would cost a filesort instead of a backward scan of (L_Status, col,
+// L_ListingID) -- 16ms vs 0.3ms on the date-listed sort.
 function orderBy(req) {
   const { sortBy, sortOrder } = req.query;
   if (sortBy && SORT_COLUMNS[sortBy]) {
     const col = SORT_COLUMNS[sortBy];
-    const dir = sortOrder === 'asc' ? 'ASC' : 'DESC';
     // L_ListingID breaks ties so paging cannot show the same row twice.
-    return `${col} IS NULL, ${col} ${dir}, L_ListingID DESC`;
+    if (sortOrder === 'asc') return `${col} IS NULL, ${col} ASC, L_ListingID DESC`;
+    return `${col} DESC, L_ListingID DESC`;
   }
   const legacy = { price_asc: 'L_SystemPrice ASC', price_desc: 'L_SystemPrice DESC', newest: 'L_ListingID DESC' };
   return legacy[req.query.sort] || legacy.newest;

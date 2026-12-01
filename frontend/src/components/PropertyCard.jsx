@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
 import PropertyImageCarousel from './PropertyImageCarousel.jsx'
 import SaveButton from './SaveButton.jsx'
@@ -17,4 +18,21 @@ export default function PropertyCard({ property: p }) {
       </div>
     </Link>
   )
+}
+
+const numberish = PropTypes.oneOfType([PropTypes.number, PropTypes.string])
+
+PropertyCard.propTypes = {
+  property: PropTypes.shape({
+    id: numberish.isRequired,
+    address: PropTypes.string,
+    city: PropTypes.string,
+    state: PropTypes.string,
+    price: numberish,
+    beds: numberish,
+    baths: numberish,
+    sqft: numberish,
+    // The feed sends photos as an array, a JSON string, or nothing; parsePhotos copes with all three.
+    photos: PropTypes.oneOfType([PropTypes.arrayOf(PropTypes.string), PropTypes.string]),
+  }).isRequired,
 }

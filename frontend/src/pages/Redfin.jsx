@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams, useParams } from 'react-router-dom'
-import MapView from './MapView.jsx'
+import MapView from '../components/MapView.jsx'
 import { usd, fmtOpen, SiteSwitch, Spinner } from './Zillow.jsx'
 
 const B = '/redfin'

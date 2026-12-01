@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import './rail.css'
+import '../components/rail.css'
 
 // Everything factual here comes from idxexchange.com: the product line-up and
 // positioning from the homepage, the contact details from /contact/, the MLS

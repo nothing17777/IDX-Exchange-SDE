@@ -1,7 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
-import { RfHome, RfSearch, RfRent, RfDetail } from './Redfin.jsx'
-import { Home, ForSale, ForRent, Detail, Simple, Shell } from './Zillow.jsx'
-import { Favorites, Searches, Updates, Plan, Inbox } from './components/RailPages.jsx'
+import { RfHome, RfSearch, RfRent, RfDetail } from './pages/Redfin.jsx'
+import { Home, ForSale, ForRent, Detail, Simple, Shell } from './pages/Zillow.jsx'
+import { Favorites, Searches, Updates, Plan, Inbox } from './pages/RailPages.jsx'
 
 // The rail pages render inside the same chrome as every other page; Shell lives
 // in Zillow.jsx, so they are composed here rather than importing it back there.

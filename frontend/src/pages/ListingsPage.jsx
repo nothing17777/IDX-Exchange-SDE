@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { fetchProperties } from '../api/client.js'
-import PropertyCard from './PropertyCard.jsx'
-import PropertyFilters from './PropertyFilters.jsx'
-import Pagination from './Pagination.jsx'
-import './listings.css'
+import PropertyCard from '../components/PropertyCard.jsx'
+import PropertyFilters from '../components/PropertyFilters.jsx'
+import Pagination from '../components/Pagination.jsx'
+import '../components/listings.css'
 
 const DEFAULT_PAGE_SIZE = 20
 

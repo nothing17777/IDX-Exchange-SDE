@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams, useParams, useLocation, useNavigate } from 'react-router-dom'
 import { FOOT } from '../utils/chrome.js'
+import { usd, fmtOpen, SORT_OPTIONS, loadList, resultRange } from '../utils/listings.js'
 import Sidebar from '../components/Sidebar.jsx'
 import SaveButton from '../components/SaveButton.jsx'
 import { Sell, Agents, ManageRentals, Advertise, Help } from './InfoPages.jsx'
@@ -15,28 +16,7 @@ import '../components/listings.css'
 import '../zillow-index.css'
 import '../zillow-sale.css'
 
-export const usd = (n) => '$' + Number(n).toLocaleString()
 const Z = 'https://www.zillowstatic.com/'
-export const fmtOpen = (s) => {
-  if (!s) return null
-  const [d, t] = s.split('|'), [date, st] = d.split(' ')
-  const dt = new Date(date + 'T00:00:00'), h = +st.slice(0, 2), e = +t.slice(0, 2)
-  const f = (x) => (x % 12 || 12) + (x >= 12 ? 'pm' : 'am')
-  return `Open: ${dt.toLocaleDateString('en-US', { weekday: 'short' })} ${f(h)}-${f(e)} (${dt.getMonth() + 1}/${dt.getDate()})`
-}
-
-// Sort lives in the URL, so it survives page changes (go() copies the existing
-// params) and is shareable. The value is "<sortBy>:<sortOrder>" so one <select>
-// drives both API parameters.
-export const SORT_OPTIONS = [
-  { value: '', label: 'Homes for You' },
-  { value: 'price:asc', label: 'Price (Low to High)', rentLabel: 'Rent (Low to High)' },
-  { value: 'price:desc', label: 'Price (High to Low)', rentLabel: 'Rent (High to Low)' },
-  { value: 'listed:desc', label: 'Newest listings' },
-  { value: 'listed:asc', label: 'Oldest listings' },
-  { value: 'sqft:desc', label: 'Square feet (largest)' },
-  { value: 'beds:desc', label: 'Bedrooms (most)' },
-]
 
 export function SortSelect({ sp, setSp, rent }) {
   const value = sp.get('sortBy') ? `${sp.get('sortBy')}:${sp.get('sortOrder') || 'desc'}` : ''
@@ -111,29 +91,6 @@ export function Home() {
     <section className="gray">{cards.map((c) => <div key={c[0]} className="rc"><img src={`${Z}bedrock/app/uploads/sites/55/2025/04/${c[4]}.webp`} alt="" /><h4>{c[0]}</h4><p>{c[1]}</p><Link className="out" to={'/' + c[3]}>{c[2]}</Link>{c[0][0] === 'F' && null}</div>)}</section>
     <section className="rec"><h6>About IDX Exchange's Recommendations</h6><p>Recommendations are based on your location and search activity, such as the homes you've viewed and saved and the filters you've used. We use this information to bring similar homes to your attention, so you don't miss out.</p><div className="acc"><span>Real Estate ⌄</span><span>Rentals ⌄</span><span>Mortgage Rates ⌄</span><span>Browse Homes ⌄</span></div></section>
   </Shell>
-}
-
-// A failed request used to land in setD as {error}, so the grid blew up on
-// d.results.map and the whole page went blank. Normalising every outcome to a
-// list shape keeps the page rendering and puts the message on screen instead.
-export function loadList(url, setD) {
-  return fetch(url)
-    .then((r) => r.json())
-    .then((j) => setD(Array.isArray(j?.results)
-      ? j
-      : { error: j?.error || 'Could not load listings.', results: [], total: 0, pages: 0 }))
-    .catch(() => setD({ error: 'Could not reach the server. Check that the backend is running.', results: [], total: 0, pages: 0 }))
-}
-
-// "Showing 21-40 of 487 properties" for the current page. The API reports the
-// limit it actually used, so the range stays right whatever the page size is.
-export function resultRange(d) {
-  if (!d) return 'Loading...'
-  if (!d.total || !d.results.length) return 'Showing 0 of 0 properties'
-  const limit = d.limit || d.results.length
-  const first = ((d.page || 1) - 1) * limit + 1
-  const last = first + d.results.length - 1
-  return `Showing ${first.toLocaleString()}-${last.toLocaleString()} of ${d.total.toLocaleString()} properties`
 }
 
 export function Pager({ page, pages, onGo }) {

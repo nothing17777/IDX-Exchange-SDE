@@ -1,4 +1,4 @@
-import { useFavorites, toggleFavorite } from '../saved.js'
+import { useFavorites, toggleFavorite } from '../hooks/useSaved.js'
 
 export default function SaveButton({ property, className = 'save-heart' }) {
   const favorites = useFavorites()

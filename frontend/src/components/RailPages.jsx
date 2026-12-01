@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PropertyCard from './PropertyCard.jsx'
 import SaveButton from './SaveButton.jsx'
-import { useFavorites, useSearches, usePlan, removeFavorite, removeSearch, clearSearches, togglePlanStep } from '../saved.js'
+import { useFavorites, useSearches, usePlan, removeFavorite, removeSearch, clearSearches, togglePlanStep } from '../hooks/useSaved.js'
 import './rail.css'
 
 const usd = (n) => (n ? '$' + Number(n).toLocaleString() : 'Price unavailable')

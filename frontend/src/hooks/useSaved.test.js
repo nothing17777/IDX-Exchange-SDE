@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { isFavorite, toggleFavorite, removeFavorite, recordSearch, removeSearch, clearSearches } from './saved.js'
+import { isFavorite, toggleFavorite, removeFavorite, recordSearch, removeSearch, clearSearches } from './useSaved.js'
 
 const favorites = () => JSON.parse(localStorage.getItem('idx.favorites') || '[]')
 const searches = () => JSON.parse(localStorage.getItem('idx.searches') || '[]')

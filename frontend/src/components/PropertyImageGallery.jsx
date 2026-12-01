@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { parsePhotos } from './photos.js'
+import { parsePhotos } from '../utils/photos.js'
 
 export default function PropertyImageGallery({ photos, alt = 'Property photo' }) {
   const all = parsePhotos(photos)

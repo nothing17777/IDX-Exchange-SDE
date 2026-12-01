@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams, useParams } from 'react-router-dom'
-import MapView from './MapView.jsx'
-import { usd, fmtOpen, SiteSwitch, Spinner } from './Zillow.jsx'
+import MapView from '../components/MapView.jsx'
+import { SiteSwitch, Spinner } from './Zillow.jsx'
+import { usd, fmtOpen } from '../utils/listings.js'
 
 const B = '/redfin'
 const kind = (t) => t?.replace(/([A-Z])/g, ' $1').trim()
@@ -53,7 +54,7 @@ export function RfSearch() {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const submit = (e) => { e.preventDefault(); setSp(Object.fromEntries(Object.entries(f).filter(([, v]) => v))) }
   const go = (p) => { const n = new URLSearchParams(sp); n.set('page', p); setSp(n); window.scrollTo(0, 0) }
-  const sort = (e) => { const v = e.target.value, n = new URLSearchParams(sp); v ? n.set('sort', v) : n.delete('sort'); setF({ ...f, sort: v }); setSp(n) }
+  const sort = (e) => { const v = e.target.value, n = new URLSearchParams(sp); if (v) n.set('sort', v); else n.delete('sort'); setF({ ...f, sort: v }); setSp(n) }
   return <Shell flat>
     <form className="rffilters" onSubmit={submit}>
       <input className="rfin q" value={f.q} onChange={set('q')} placeholder="City, Address, ZIP" />
@@ -86,7 +87,7 @@ export function RfRent() {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const submit = (e) => { e.preventDefault(); setSp(Object.fromEntries(Object.entries(f).filter(([, v]) => v))) }
   const go = (p) => { const n = new URLSearchParams(sp); n.set('page', p); setSp(n); window.scrollTo(0, 0) }
-  const sort = (e) => { const v = e.target.value, n = new URLSearchParams(sp); v ? n.set('sort', v) : n.delete('sort'); setF({ ...f, sort: v }); setSp(n) }
+  const sort = (e) => { const v = e.target.value, n = new URLSearchParams(sp); if (v) n.set('sort', v); else n.delete('sort'); setF({ ...f, sort: v }); setSp(n) }
   return <Shell flat>
     <form className="rffilters" onSubmit={submit}>
       <input className="rfin q" value={f.q} onChange={set('q')} placeholder="City, Address, ZIP" />

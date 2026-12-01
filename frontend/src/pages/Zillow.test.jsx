@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Pager, resultRange, loadList } from './Zillow.jsx'
+import { Pager } from './Zillow.jsx'
+import { resultRange, loadList } from '../utils/listings.js'
 
 const setup = (props) => {
   const onGo = vi.fn()

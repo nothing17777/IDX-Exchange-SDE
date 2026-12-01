@@ -4,6 +4,7 @@
 !/README.md
 !/backend/
 !/frontend/
+!/.github/
 !/readme-assets/
 !/docker-compose.yml
 !/sql/

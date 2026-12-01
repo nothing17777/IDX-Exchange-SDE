@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { fetchPropertyDetail } from '../api/client.js'
-import PropertyImageGallery from './PropertyImageGallery.jsx'
-import PropertyMap from './PropertyMap.jsx'
-import OpenHouses from './OpenHouses.jsx'
-import './listings.css'
+import PropertyImageGallery from '../components/PropertyImageGallery.jsx'
+import PropertyMap from '../components/PropertyMap.jsx'
+import OpenHouses from '../components/OpenHouses.jsx'
+import '../components/listings.css'
 
 const fmt = (n) => (n === null || n === undefined || n === '' ? '—' : Number(n).toLocaleString())
 const money = (n) => (n ? `$${fmt(n)}` : 'Price unavailable')

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams, useParams, useLocation, useNavigate } from 'react-router-dom'
-import { FOOT } from './chrome.js'
+import { FOOT } from './utils/chrome.js'
 import Sidebar from './components/Sidebar.jsx'
 import SaveButton from './components/SaveButton.jsx'
 import { Sell, Agents, ManageRentals, Advertise, Help } from './components/InfoPages.jsx'

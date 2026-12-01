@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { useFavorites } from '../saved.js'
+import { useFavorites } from '../hooks/useSaved.js'
 
 // Same glyphs the static rail markup used, now as real links.
 const ICONS = {

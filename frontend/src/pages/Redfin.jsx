@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams, useParams } from 'react-router-dom'
-import MapView from './MapView.jsx'
-import { usd, fmtOpen, SiteSwitch, Spinner } from './Zillow.jsx'
+import MapView from '../components/MapView.jsx'
+import { SiteSwitch, Spinner } from './Zillow.jsx'
+import { usd, fmtOpen } from '../utils/listings.js'
 
 const B = '/redfin'
 const kind = (t) => t?.replace(/([A-Z])/g, ' $1').trim()

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { parsePhotos } from './photos.js'
+import { parsePhotos } from '../utils/photos.js'
 
 // Photo strip for a listing card. The card itself is a link, so the arrows
 // must swallow their click rather than let it bubble up and navigate away.

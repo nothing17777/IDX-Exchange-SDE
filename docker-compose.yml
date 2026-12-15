@@ -31,5 +31,21 @@ services:
       db:
         condition: service_healthy
 
+  web:
+    image: node:22
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "npm ci --no-audit --no-fund && npx vite"
+    environment:
+      API_TARGET: http://api:5001
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - web_modules:/app/node_modules
+    depends_on:
+      - api
+
 volumes:
   db_data:
+  web_modules:

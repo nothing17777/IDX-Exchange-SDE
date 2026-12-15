@@ -9,6 +9,17 @@ const pool = mysql.createPool({
   user: process.env.DB_USER, password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME, connectionLimit: 10,
 });
+// Tiny TTL cache for expensive, repeat-heavy reads (COUNT(*) and the map pin list).
+// The listing data only changes on an import, so 60s of staleness is harmless.
+const cache = new Map();
+async function cached(key, ttlMs, load) {
+  const hit = cache.get(key);
+  if (hit && hit.exp > Date.now()) return hit.val;
+  const val = await load();
+  if (cache.size > 500) cache.clear();
+  cache.set(key, { val, exp: Date.now() + ttlMs });
+  return val;
+}
 const app = express();
 app.use(compression());
 app.use(cors());
@@ -135,9 +146,10 @@ app.get('/api/properties/map', async (req, res) => {
   if (errors.length) return res.status(400).json({ error: 'Invalid query parameters', details: errors });
   try {
     const { w, args } = buildWhere(req);
-    const [rows] = await pool.query(
+    const rows = await cached('map:' + w + JSON.stringify(args), 60000, async () => (await pool.query(
       `SELECT L_ListingID id, L_SystemPrice price, LMD_MP_Latitude lat, LMD_MP_Longitude lng FROM rets_property
-       WHERE ${w} AND LMD_MP_Latitude IS NOT NULL AND LMD_MP_Latitude <> 0 AND LMD_MP_Longitude <> 0 LIMIT 1000`, args);
+       WHERE ${w} AND LMD_MP_Latitude IS NOT NULL AND LMD_MP_Latitude <> 0 AND LMD_MP_Longitude <> 0 LIMIT 1000`, args))[0]);
+    res.set('Cache-Control', 'public, max-age=60');
     res.json(rows);
   } catch (e) { console.error(e); res.status(500).json({ error: 'Server error' }); }
 });
@@ -151,10 +163,12 @@ app.get('/api/properties', async (req, res) => {
     const page = Math.max(1, parseInt(req.query.page) || 1);
     const offset = req.query.offset !== undefined ? Math.max(0, parseInt(req.query.offset) || 0) : (page - 1) * limit;
     const { w, args } = buildWhere(req);
-        const [[{ total }]] = await pool.query(`SELECT COUNT(*) total FROM rets_property WHERE ${w}`, args);
-    const [rows] = await pool.query(
-      `SELECT ${SUMMARY} FROM rets_property WHERE ${w} ORDER BY ${orderBy(req)} LIMIT ? OFFSET ?`,
-      [...args, limit, offset]);
+    // The count and the page are independent, so run them together; the count is cached
+    // because it is the slowest part and identical for every page of the same search.
+    const [total, [rows]] = await Promise.all([
+      cached('count:' + w + JSON.stringify(args), 60000, async () => (await pool.query(`SELECT COUNT(*) total FROM rets_property WHERE ${w}`, args))[0][0].total),
+      pool.query(`SELECT ${SUMMARY} FROM rets_property WHERE ${w} ORDER BY ${orderBy(req)} LIMIT ? OFFSET ?`, [...args, limit, offset]),
+    ]);
     // The cards carousel through photos, so send a few rather than just the
     // cover shot — capped so a 40-photo listing cannot bloat the page payload.
     rows.forEach((r) => { r.photos = parsePhotos(r.photos).slice(0, CARD_PHOTOS); r.forRent = RENTAL_TYPES.includes(r.type); });

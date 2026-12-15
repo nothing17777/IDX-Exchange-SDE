@@ -138,7 +138,7 @@ export function ForSale() {
     setD(null)
     const n = new URLSearchParams(sp)
     if (!n.get('q')) n.set('q', 'Los Angeles')
-    n.set('category', 'sale')
+    n.set('category', 'sale'); if (!n.get('limit')) n.set('limit', '12')
     loadList('/api/properties?' + n, setD)
     // Only a term the visitor actually typed is worth keeping; the
     // 'Los Angeles' default above would otherwise log every visit.
@@ -192,7 +192,7 @@ export function ForRent() {
     setD(null)
     const n = new URLSearchParams(sp)
     if (!n.get('q')) n.set('q', 'Los Angeles')
-    n.set('category', 'rent')
+    n.set('category', 'rent'); if (!n.get('limit')) n.set('limit', '12')
     loadList('/api/properties?' + n, setD)
     // Only a term the visitor actually typed is worth keeping; the
     // 'Los Angeles' default above would otherwise log every visit.

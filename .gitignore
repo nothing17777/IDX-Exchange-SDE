@@ -9,7 +9,7 @@
 !/docker-compose.yml
 !/sql/
 sql/*
-!sql/perf_indexes.sql
+!sql/zz_perf_indexes.sql
 node_modules/
 dist/
 .env

@@ -73,9 +73,25 @@ npm run dev
 Open the URL Vite prints (http://localhost:3000, or 3001 if 3000 is taken).
 Vite proxies `/api` to `http://localhost:5001` (see `frontend/vite.config.js`).
 
-The Week 5/6 listings page with filters is at http://localhost:3000/listings
-(`frontend/src/components/ListingsPage.jsx`, `PropertyCard.jsx`, `PropertyFilters.jsx`;
+The listings page with filters is at http://localhost:3000/listings
+(`frontend/src/pages/ListingsPage.jsx`, `components/PropertyCard.jsx`, `components/PropertyFilters.jsx`;
 API calls go through `frontend/src/api/client.js`).
+
+## Run everything with Docker
+Once the SQL dumps are in `sql/`, one command starts MySQL, the API and the web app:
+```bash
+docker compose up -d --build
+```
+Open http://localhost:3000. The first start imports the dumps, which takes a few minutes.
+Files in `sql/` run alphabetically, so `zz_perf_indexes.sql` sorts last and builds the
+indexes after the data is loaded.
+
+## Performance
+- Search pages load 12 cards at a time; the map fetches every matching pin separately from
+  `/api/properties/map`, so the grid stays small while the map still shows all results.
+- The row count and the map pins are cached in the API for 60 seconds, since every page of
+  the same search repeats them, and the count runs alongside the page query.
+- Composite indexes are described, with EXPLAIN output, in `sql/EXPLAIN.md`.
 
 ## 4. Run the tests
 ```bash
@@ -83,9 +99,11 @@ cd frontend
 npm test
 ```
 Vitest + Testing Library, with `fetch` mocked via `vi.fn()` so tests never hit a real server.
+120 tests across 14 files; `npx vitest run --coverage` reports about 75% statement coverage.
+GitHub Actions runs the suite on every push and pull request (`.github/workflows/ci.yml`).
 
 - **Week 5 debug (broken photos):** 211 rows have `L_Photos = ''` (the rest are valid JSON
-  arrays). `JSON.parse('')` throws, so `firstPhoto()` in `components/photos.js` treats
+  arrays). `JSON.parse('')` throws, so `firstPhoto()` in `utils/photos.js` treats
   null / empty / malformed / non-array values as "no photo", and `PropertyCard` falls back to
   a placeholder if an image URL fails to load.
 - **Week 6 debug (stale results flash):** each search starts a fetch; if an older request

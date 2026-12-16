@@ -23,13 +23,16 @@ export const SORT_OPTIONS = [
 // A failed request used to land in setD as {error}, so the grid blew up on
 // d.results.map and the whole page went blank. Normalising every outcome to a
 // list shape keeps the page rendering and puts the message on screen instead.
-export function loadList(url, setD) {
-  return fetch(url)
+// Pass an AbortSignal and abort it when the search changes: a slower, older
+// reply must not overwrite the results of a newer search.
+export function loadList(url, setD, signal) {
+  const show = (d) => { if (!signal?.aborted) setD(d) }
+  return fetch(url, { signal })
     .then((r) => r.json())
-    .then((j) => setD(Array.isArray(j?.results)
+    .then((j) => show(Array.isArray(j?.results)
       ? j
       : { error: j?.error || 'Could not load listings.', results: [], total: 0, pages: 0 }))
-    .catch(() => setD({ error: 'Could not reach the server. Check that the backend is running.', results: [], total: 0, pages: 0 }))
+    .catch(() => show({ error: 'Could not reach the server. Check that the backend is running.', results: [], total: 0, pages: 0 }))
 }
 
 // "Showing 21-40 of 487 properties" for the current page. The API reports the

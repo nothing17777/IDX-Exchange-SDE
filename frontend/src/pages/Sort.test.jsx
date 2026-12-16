@@ -34,6 +34,28 @@ beforeEach(() => {
 })
 afterEach(() => vi.restoreAllMocks())
 
+describe('stale searches', () => {
+  it('cancels the old request and ignores its late reply', async () => {
+    const replies = []
+    global.fetch = vi.fn((url, options) => {
+      if (String(url).includes('/api/properties/map')) return Promise.resolve({ json: () => Promise.resolve([]) })
+      return new Promise((resolve) => replies.push({
+        signal: options.signal,
+        send: (address) => resolve({ json: () => Promise.resolve({ ...payload, results: [{ ...listing, address }] }) }),
+      }))
+    })
+    renderPage()
+    await userEvent.selectOptions(screen.getByLabelText('Sort results'), 'price:asc')
+    await waitFor(() => expect(replies).toHaveLength(2))
+    expect(replies[0].signal.aborted).toBe(true)
+    replies[1].send('2 New St')
+    await screen.findByText(/2 New St/)
+    replies[0].send('9 Old St')
+    await new Promise((r) => setTimeout(r, 0))
+    expect(screen.queryByText(/9 Old St/)).not.toBeInTheDocument()
+  })
+})
+
 describe('sort control', () => {
   it('sends no sort parameters by default', async () => {
     renderPage()

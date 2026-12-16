@@ -139,10 +139,12 @@ export function ForSale() {
     const n = new URLSearchParams(sp)
     if (!n.get('q')) n.set('q', 'Los Angeles')
     n.set('category', 'sale'); if (!n.get('limit')) n.set('limit', '12')
-    loadList('/api/properties?' + n, setD)
+    const controller = new AbortController()
+    loadList('/api/properties?' + n, setD, controller.signal)
     // Only a term the visitor actually typed is worth keeping; the
     // 'Los Angeles' default above would otherwise log every visit.
     if (sp.get('q')) recordSearch({ q: sp.get('q'), category: 'sale', path: '/for-sale?' + sp })
+    return () => controller.abort()
   }, [sp])
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   // Sort is deliberately dropped here: a new filter set means a new result set,
@@ -193,10 +195,12 @@ export function ForRent() {
     const n = new URLSearchParams(sp)
     if (!n.get('q')) n.set('q', 'Los Angeles')
     n.set('category', 'rent'); if (!n.get('limit')) n.set('limit', '12')
-    loadList('/api/properties?' + n, setD)
+    const controller = new AbortController()
+    loadList('/api/properties?' + n, setD, controller.signal)
     // Only a term the visitor actually typed is worth keeping; the
     // 'Los Angeles' default above would otherwise log every visit.
     if (sp.get('q')) recordSearch({ q: sp.get('q'), category: 'rent', path: '/rent?' + sp })
+    return () => controller.abort()
   }, [sp])
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   // Sort is deliberately dropped here: a new filter set means a new result set,

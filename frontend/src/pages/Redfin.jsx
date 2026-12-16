@@ -50,7 +50,14 @@ export function RfSearch() {
   const [f, setF] = useState({ q: sp.get('q') || 'Los Angeles', minPrice: sp.get('minPrice') || '', maxPrice: sp.get('maxPrice') || '', beds: sp.get('beds') || '', baths: sp.get('baths') || '', type: sp.get('type') || '', sort: sp.get('sort') || '' })
   const q = sp.get('q') || 'Los Angeles', page = +sp.get('page') || 1
   const params = (() => { const n = new URLSearchParams(sp); if (!n.get('q')) n.set('q', 'Los Angeles'); n.set('category', 'sale'); return n })()
-  useEffect(() => { setD(null); fetch('/api/properties?' + params + '&limit=12').then((r) => r.json()).then(setD) }, [sp])
+  useEffect(() => {
+    setD(null)
+    const c = new AbortController()
+    fetch('/api/properties?' + params + '&limit=12', { signal: c.signal }).then((r) => r.json())
+      .then((j) => { if (!c.signal.aborted) setD(j) })
+      .catch((e) => { if (e.name !== 'AbortError') throw e })
+    return () => c.abort()
+  }, [sp])
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const submit = (e) => { e.preventDefault(); setSp(Object.fromEntries(Object.entries(f).filter(([, v]) => v))) }
   const go = (p) => { const n = new URLSearchParams(sp); n.set('page', p); setSp(n); window.scrollTo(0, 0) }
@@ -83,7 +90,14 @@ export function RfRent() {
   const [f, setF] = useState({ q: sp.get('q') || 'Los Angeles', minPrice: sp.get('minPrice') || '', maxPrice: sp.get('maxPrice') || '', beds: sp.get('beds') || '', baths: sp.get('baths') || '', type: sp.get('type') || '', sort: sp.get('sort') || '' })
   const q = sp.get('q') || 'Los Angeles', page = +sp.get('page') || 1
   const params = (() => { const n = new URLSearchParams(sp); if (!n.get('q')) n.set('q', 'Los Angeles'); n.set('category', 'rent'); return n })()
-  useEffect(() => { setD(null); fetch('/api/properties?' + params + '&limit=12').then((r) => r.json()).then(setD) }, [sp])
+  useEffect(() => {
+    setD(null)
+    const c = new AbortController()
+    fetch('/api/properties?' + params + '&limit=12', { signal: c.signal }).then((r) => r.json())
+      .then((j) => { if (!c.signal.aborted) setD(j) })
+      .catch((e) => { if (e.name !== 'AbortError') throw e })
+    return () => c.abort()
+  }, [sp])
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const submit = (e) => { e.preventDefault(); setSp(Object.fromEntries(Object.entries(f).filter(([, v]) => v))) }
   const go = (p) => { const n = new URLSearchParams(sp); n.set('page', p); setSp(n); window.scrollTo(0, 0) }
